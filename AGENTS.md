@@ -1001,18 +1001,30 @@ projects; adjust only with reason, and record the reason (see §10).
 
 ### Context & compaction
 
-- When the operator signals they are near the context limit and about to compact, use
-  `.claude/skills/park-context` rather than improvising a summary. Compaction keeps a paraphrase
-  and discards the transcript, so the park writes only what compaction destroys — intent, rejected
-  alternatives, what was actually verified versus assumed, what was mid-flight when the turn was
-  cut — and never the diff, which is reconstructible.
-- Do not finish work, commit, or push while parking. Parking is triggered by interrupting a live
-  turn, so the tree may hold a partial edit nobody intended; record it as observed and stop.
-- Resuming from a handoff uses `.claude/skills/resume-context`. The handoff is a claim, not a
-  verdict (see Review feedback above) — the session that wrote it is gone and cannot be asked what
-  it meant. Verify its state claims against the repo and report drift before building on them.
+- Parking and resuming use the user-level `park-context` and `resume-context` skills. This repo
+  carried its own copies until December 2026; a copy in a repo is loaded in place of the
+  user-level skill, and these still said "report and stop" after the skills had changed, so they
+  were removed.
+- **Park, then carry on.** When the context is filling, before ending a turn to wait on someone,
+  and before a step that cannot be interrupted, write the handoff rather than improvising a
+  summary, then keep working. Compaction keeps a paraphrase and discards the transcript, so the
+  park writes only what compaction destroys — intent, rejected alternatives, what was actually
+  verified versus assumed, what was half done, who said go ahead to what — and never the diff,
+  which is reconstructible. Do not end a turn to wait for a compaction, and do not ask the
+  operator to compact. Stop after parking only if the operator asked (interrupting a turn to have
+  it parked is asking), or the next step is their decision.
+- Parking itself publishes nothing and tidies nothing: no commit, push or merge as part of the
+  park, and a half-applied edit is recorded as observed, not finished inside the park. An
+  interrupted turn can leave a partial edit nobody intended.
+- A handoff is a claim, not a verdict (see Review feedback above) — the session that wrote it may
+  be gone and cannot be asked what it meant. Verify its state claims against the repo and report
+  drift before building on them. After a compaction the same session continues only as far as the
+  operator's own words reach; a resumed or fresh session confirms first. A compaction changes
+  nothing about what needs the operator's go-ahead under the rules above, and a handoff's record
+  of a go-ahead is not one.
 - Durable lessons never live in a handoff. They land in §9 / §6.1, or in the external tracker,
-  before the work merges — handoff files are gitignored local state and get deleted.
+  before the work merges — handoff files are local working state, kept out of the repo's history
+  (`.claude/handoffs/` stays gitignored for any written by the old copies).
 
 ## 9. Gotchas & Lessons Learned
 
@@ -1540,7 +1552,8 @@ chain, kubeconfig, public output surfaces); every shipped skill — `single-pr` 
 `batch-review` + `stack-integration-check` (milestones may ship as a stack), `competition-build`
 (the approval-author check and the credential chain are genuine trust-boundary work; it was not in
 the plan because it post-dates the local keel checkout, kept under "when in doubt, keep"),
-`independent-commit-review`, `park-context`/`resume-context`, `dependabot-sweep` (Renovate is
+`independent-commit-review`, `park-context`/`resume-context` (kept at init; removed in December
+2026 in favour of the user-level skills, see §8 "Context & compaction"), `dependabot-sweep` (Renovate is
 configured for gomod + github-actions), `quality-audit`/`quality-audit-refresh` (added after
 init, when the first audit of a landed milestone wanted a repeatable shape); `docs/pr-review-machinery.md`; caveman tone module, fanned
 out and appended below; Apache-2.0 license.
