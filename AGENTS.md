@@ -1005,6 +1005,14 @@ projects; adjust only with reason, and record the reason (see §10).
   carried its own copies until December 2026; a copy in a repo is loaded in place of the
   user-level skill, and these still said "report and stop" after the skills had changed, so they
   were removed.
+  User-level skills are the operator's own, installed in their agent's config directory
+  (`~/.claude/skills/` for Claude Code), and are not part of this repo. A session without them —
+  another contributor's agent, another harness — follows the rules below directly: it writes its
+  handoff as a Markdown file under the worktree's gitignored `.claude/handoffs/`, one file per
+  park, never over an earlier one, named with a UTC timestamp and the branch. The file holds what
+  is half done and how to undo it, the goal, decisions and rejected alternatives, what was
+  verified and what was only assumed, the next action, and any exact strings (errors, ids, SHAs)
+  that must not be paraphrased.
 - **Park, then carry on.** When the context is filling, before ending a turn to wait on someone,
   and before a step that cannot be interrupted, write the handoff rather than improvising a
   summary, then keep working. Compaction keeps a paraphrase and discards the transcript, so the
